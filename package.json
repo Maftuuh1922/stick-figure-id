@@ -1,0 +1,9 @@
+{
+  "name": "stick-figure-id-skill",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Reel stick-figure Bahasa Indonesia: Edge TTS, caption per kata, canvas asli, render Playwright",
+  "scripts": { "render": "node skills/stick-figure-id/engine/render.mjs" },
+  "dependencies": { "playwright": "^1.55.0" }
+}

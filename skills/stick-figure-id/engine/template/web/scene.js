@@ -310,18 +310,51 @@ function cube(x, y, s, top, side, front) {
   ctx.fillStyle = front; ctx.beginPath(); ctx.moveTo(x + s, y + s * 0.5); ctx.lineTo(x + 2 * s, y); ctx.lineTo(x + 2 * s, y + s); ctx.lineTo(x + s, y + s * 1.5); ctx.closePath(); ctx.fill();
 }
 function sceneMinecraft(i, lt, t) {
-  sky('#79b7ff', '#cfe9ff');
-  ctx.fillStyle = '#4caf50'; ctx.fillRect(0, 1380, W, 540);
-  ctx.fillStyle = '#3d8f40'; ctx.fillRect(0, 1380, W, 40);
-  const k = Math.min(1, (lt + 0.2) / Math.max(1.8, BEATS[i].end - BEATS[i].start));
-  const total = 26, show = Math.round(total * k);
+  const night = i >= 5 ? 1 : i >= 3 ? 0.55 : 0;
+  sky(i >= 5 ? '#0b132b' : i >= 3 ? '#5b6b8c' : '#79b7ff', i >= 5 ? '#1c2a4a' : i >= 3 ? '#c9a27a' : '#cfe9ff');
+  if (night > 0) { ctx.fillStyle = `rgba(6,8,20,${night * 0.55})`; ctx.fillRect(0, 0, W, H); }
+  if (i >= 5) {
+    let seed = 5;
+    const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    for (let n = 0; n < 70; n++) {
+      ctx.globalAlpha = 0.3 + 0.7 * Math.abs(Math.sin(t * 2 + n));
+      ctx.fillStyle = '#fff'; ctx.fillRect(rnd() * W, rnd() * 900, 3, 3);
+    }
+    ctx.globalAlpha = 1;
+  }
+  ctx.fillStyle = i >= 5 ? '#2e6b34' : '#4caf50'; ctx.fillRect(0, 1380, W, 540);
+  ctx.fillStyle = i >= 5 ? '#255a2a' : '#3d8f40'; ctx.fillRect(0, 1380, W, 40);
+
+  const k = Math.min(1, (lt + 0.25) / Math.max(1.8, BEATS[i].end - BEATS[i].start));
+  const total = 26, show = Math.max(0, Math.round(total * k));
   for (let n = 0; n < show; n++) {
     const row = Math.floor(n / 6), col = n % 6;
     cube(240 + col * 100 - row * 50, 1240 - row * 50, 46, '#8d6e63', '#6d4c41', '#795548');
   }
-  if (show >= 12) {
-    cube(390, 940, 46, '#b00020', '#8c0018', '#a3001b');
-    cube(440, 915, 46, '#b00020', '#8c0018', '#a3001b');
+  if (show >= 18) {
+    for (let n = 0; n < 4; n++) cube(300 + n * 90, 1010, 46, '#b00020', '#8c0018', '#a3001b');
+    cube(450, 960, 46, '#b00020', '#8c0018', '#a3001b');
+  }
+  if (i >= 6) {
+    // campfire
+    const fx = 760, fy = 1360;
+    ctx.fillStyle = '#5a3a1a'; ctx.fillRect(fx - 60, fy, 120, 16);
+    ctx.fillStyle = '#ff8a00';
+    ctx.beginPath(); ctx.moveTo(fx, fy - 90 - Math.sin(t * 9) * 12);
+    ctx.quadraticCurveTo(fx + 46, fy - 30, fx, fy); ctx.quadraticCurveTo(fx - 46, fy - 30, fx, fy - 90 - Math.sin(t * 9) * 12); ctx.fill();
+    ctx.fillStyle = 'rgba(255,170,60,.28)'; ctx.beginPath(); ctx.arc(fx, fy - 40, 170 + Math.sin(t * 5) * 10, 0, 7); ctx.fill();
+    // smoke
+    ctx.strokeStyle = 'rgba(220,220,220,.5)'; ctx.lineWidth = 8;
+    for (let s = 0; s < 3; s++) {
+      ctx.beginPath(); ctx.arc(500 + Math.sin(t * 2 + s) * 20, 900 - s * 70 - (t * 30 % 70), 26, 0, 7); ctx.stroke();
+    }
+  }
+  if (i === 3 || i === 4) {
+    ctx.strokeStyle = 'rgba(200,225,255,.75)'; ctx.lineWidth = 4;
+    for (let n = 0; n < 60; n++) {
+      const x = (n * 173 + t * 700) % W, y = (n * 97 + t * 1400) % 1300;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 12, y + 46); ctx.stroke();
+    }
   }
   caption(t, H * 0.87, 64);
 }
